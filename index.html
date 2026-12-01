@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<meta name="description" content="দৈনিক ওভারটাইম হিসাব রাখার সহজ অ্যাপ">
+<title>আমার ওভার টাইম</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--green:#123b32;--green2:#1d6653;--bg:#f2f6f4;--card:#fff;--ink:#17231f;--muted:#68766f;--line:#e1e9e5;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:24px 18px 28px;border-radius:0 0 24px 24px}
+.head{max-width:760px;margin:auto;display:flex;align-items:center;gap:13px}.logo{width:52px;height:52px;border-radius:16px;background:#ffffff20;display:grid;place-items:center;font-size:27px}
+h1{font-size:23px;margin:0}header p{margin:4px 0 0;color:#d6e8e0;font-size:13px}
+main{max-width:760px;margin:-12px auto 40px;padding:0 14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 5px 18px #123b3209}
+.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:27px;font-weight:750;color:var(--green);margin-top:4px}
+.section{margin-top:15px}.section h2{font-size:17px;margin:0 0 12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid #d5e0da;border-radius:11px;background:white;font:inherit;color:var(--ink);min-width:0}
+.full{grid-column:1/-1}.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:11px;padding:12px 15px;font:600 14px system-ui;cursor:pointer}
+.primary{background:var(--green);color:white;flex:1}.secondary{background:#e8f1ec;color:var(--green)}.danger{background:#fff0ef;color:var(--red);padding:8px 10px}
+.toolbar{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:130px}
+.entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entry strong{display:block;font-size:14px}.entry small{color:var(--muted)}.hours{font-weight:750;color:var(--green);white-space:nowrap}.actions{display:flex;gap:5px;margin-top:6px}.actions button{font-size:12px;padding:6px 9px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:420px){.formgrid{grid-template-columns:1fr 1fr}.stat-value{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="logo">⏱</div><div><h1 id="appTitle">আমার ওভার টাইম</h1><p id="tagline">আপনার দৈনিক OT হিসাব, আপনার কাছেই নিরাপদ</p></div></div></header>
+<main>
+ <div class="stats section">
+  <div class="card"><div class="stat-label" id="monthLabel">এই মাসের মোট OT</div><div class="stat-value" id="monthTotal">0 ঘন্টা</div></div>
+  <div class="card"><div class="stat-label" id="daysLabel">এই মাসে OT করেছেন</div><div class="stat-value" id="dayCount">0 দিন</div></div>
+ </div>
+ <section class="card section">
+  <h2 id="formTitle">দৈনিক ওভারটাইম যোগ করুন</h2>
+  <form id="entryForm">
+   <div class="formgrid">
+    <div><label id="dateLabel" for="date">তারিখ</label><input id="date" type="date" required></div>
+    <div><label id="dayLabel" for="day">বার</label><input id="day" readonly></div>
+    <div><label id="hourLabel" for="hours">ঘন্টা</label><input id="hours" type="number" min="0" max="24" value="0" required></div>
+    <div><label id="minuteLabel" for="minutes">মিনিট</label><input id="minutes" type="number" min="0" max="59" value="0" required></div>
+    <div class="full"><label id="noteLabel" for="note">নোট (ঐচ্ছিক)</label><input id="note" maxlength="120" placeholder="যেমন: অতিরিক্ত কাজ"></div>
+   </div>
+   <div class="btnrow"><button class="primary" type="submit" id="saveBtn">হিসাব সেভ করুন</button><button class="secondary" type="button" id="cancelBtn" hidden>বাতিল</button></div>
+  </form>
+ </section>
+ <section class="card section">
+  <div class="toolbar"><div><label id="filterLabel" for="monthFilter">মাস নির্বাচন</label><input id="monthFilter" type="month"></div><div><label id="languageLabel" for="language">ভাষা / Language</label><select id="language"><option value="bn">বাংলা</option><option value="en">English</option></select></div></div>
+  <div class="btnrow"><button class="secondary" id="csvBtn" type="button">CSV ডাউনলোড</button><button class="secondary" id="printBtn" type="button">প্রিন্ট / PDF</button></div>
+ </section>
+ <section class="card section"><h2 id="listTitle">দৈনিক হিসাব</h2><div id="entries"></div></section>
+ <footer id="privacy">এই ডিভাইসের ব্রাউজারে হিসাব সংরক্ষিত থাকে। অন্য ব্যবহারকারীর হিসাব আলাদা।</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const days={bn:["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"],en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]};
+const words={
+bn:{title:"আমার ওভার টাইম",tag:"আপনার দৈনিক OT হিসাব, আপনার কাছেই নিরাপদ",month:"এই মাসের মোট OT",days:"এই মাসে OT করেছেন",hourUnit:"ঘন্টা",dayUnit:"দিন",form:"দৈনিক ওভারটাইম যোগ করুন",date:"তারিখ",day:"বার",hours:"ঘন্টা",minutes:"মিনিট",note:"নোট (ঐচ্ছিক)",placeholder:"যেমন: অতিরিক্ত কাজ",save:"হিসাব সেভ করুন",update:"আপডেট করুন",cancel:"বাতিল",filter:"মাস নির্বাচন",language:"ভাষা / Language",list:"দৈনিক হিসাব",csv:"CSV ডাউনলোড",print:"প্রিন্ট / PDF",empty:"এই মাসে এখনো কোনো হিসাব যোগ করা হয়নি।",edit:"এডিট",del:"মুছুন",confirm:"এই হিসাবটি মুছে ফেলবেন?",privacy:"এই ডিভাইসের ব্রাউজারে হিসাব সংরক্ষিত থাকে। অন্য ব্যবহারকারীর হিসাব আলাদা।",total:"মোট",saved:"হিসাব সেভ হয়েছে।"},
+en:{title:"My Overtime",tag:"Your daily overtime record, kept private on your device",month:"Total OT this month",days:"Days with overtime",hourUnit:"hours",dayUnit:"days",form:"Add Daily Overtime",date:"Date",day:"Day",hours:"Hours",minutes:"Minutes",note:"Note (optional)",placeholder:"e.g. Extra shift",save:"Save Entry",update:"Update Entry",cancel:"Cancel",filter:"Select month",language:"Language",list:"Daily Records",csv:"Download CSV",print:"Print / PDF",empty:"No overtime entries for this month yet.",edit:"Edit",del:"Delete",confirm:"Delete this entry?",privacy:"Records are stored in this browser on this device. Each user's records are separate.",total:"Total",saved:"Entry saved."}
+};
+let data=JSON.parse(localStorage.getItem("myOvertimeEntries")||"[]"), editId=null, lang="bn";
+const today=new Date().toISOString().slice(0,10);
+$("date").value=today;$("monthFilter").value=today.slice(0,7);
+function dayName(date){return days[lang][new Date(date+"T12:00:00").getDay()]}
+function mins(e){return Number(e.hours)*60+Number(e.minutes)}
+function fmt(m){let h=Math.floor(m/60),mm=m%60;return `${h} ${lang==="bn"?"ঘন্টা":"h"} ${mm} ${lang==="bn"?"মিনিট":"m"}`}
+function save(){localStorage.setItem("myOvertimeEntries",JSON.stringify(data))}
+function setDay(){$("day").value=$("date").value?dayName($("date").value):""}
+$("date").addEventListener("change",setDay);setDay();
+function render(){
+ const w=words[lang],month=$("monthFilter").value;
+ const list=data.filter(e=>e.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));
+ const total=list.reduce((s,e)=>s+mins(e),0);
+ $("monthTotal").textContent=fmt(total);$("dayCount").textContent=list.length+" "+w.dayUnit;
+ $("entries").innerHTML="";
+ if(!list.length){$("entries").innerHTML=`<div class="empty">${w.empty}</div>`;return}
+ list.forEach(e=>{
+  const d=new Date(e.date+"T12:00:00");
+  const dateText=d.toLocaleDateString(lang==="bn"?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric"});
+  const div=document.createElement("div");div.className="entry";
+  const left=document.createElement("div");
+  const strong=document.createElement("strong");strong.textContent=dateText+" · "+dayName(e.date);
+  const small=document.createElement("small");small.textContent=e.note||"";
+  left.append(strong,small);
+  const right=document.createElement("div");right.style.textAlign="right";
+  const value=document.createElement("div");value.className="hours";value.textContent=fmt(mins(e));
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.className="secondary";edit.textContent=w.edit;edit.onclick=()=>loadEdit(e.id);
+  const del=document.createElement("button");del.className="danger";del.textContent=w.del;del.onclick=()=>{if(confirm(w.confirm)){data=data.filter(x=>x.id!==e.id);save();render()}};
+  actions.append(edit,del);right.append(value,actions);div.append(left,right);$("entries").append(div);
+ });
+}
+function applyLanguage(){
+ const w=words[lang];$("appTitle").textContent=w.title;$("tagline").textContent=w.tag;
+ $("monthLabel").textContent=w.month;$("daysLabel").textContent=w.days;$("formTitle").textContent=w.form;
+ $("dateLabel").textContent=w.date;$("dayLabel").textContent=w.day;$("hourLabel").textContent=w.hours;
+ $("minuteLabel").textContent=w.minutes;$("noteLabel").textContent=w.note;$("note").placeholder=w.placeholder;
+ $("saveBtn").textContent=editId?w.update:w.save;$("cancelBtn").textContent=w.cancel;
+ $("filterLabel").textContent=w.filter;$("languageLabel").textContent=w.language;$("listTitle").textContent=w.list;
+ $("csvBtn").textContent=w.csv;$("printBtn").textContent=w.print;$("privacy").textContent=w.privacy;
+ setDay();render();
+}
+function resetForm(){editId=null;$("entryForm").reset();$("date").value=today;$("hours").value=0;$("minutes").value=0;$("cancelBtn").hidden=true;applyLanguage()}
+function loadEdit(id){const e=data.find(x=>x.id===id);if(!e)return;editId=id;$("date").value=e.date;$("hours").value=e.hours;$("minutes").value=e.minutes;$("note").value=e.note||"";$("cancelBtn").hidden=false;applyLanguage();window.scrollTo({top:0,behavior:"smooth"})}
+$("entryForm").addEventListener("submit",ev=>{
+ ev.preventDefault();const h=Number($("hours").value),m=Number($("minutes").value);
+ if(h<0||h>24||m<0||m>59||h*60+m===0){alert(lang==="bn"?"কমপক্ষে ১ মিনিট OT দিতে হবে।":"Enter at least 1 minute of overtime.");return}
+ const item={id:editId||String(Date.now()),date:$("date").value,hours:h,minutes:m,note:$("note").value.trim()};
+ if(editId)data=data.map(x=>x.id===editId?item:x);else data.push(item);
+ save();$("monthFilter").value=item.date.slice(0,7);resetForm();render();alert(words[lang].saved);
+});
+$("cancelBtn").onclick=resetForm;$("monthFilter").onchange=render;
+$("language").onchange=()=>{lang=$("language").value;applyLanguage()};
+$("csvBtn").onclick=()=>{
+ const list=data.filter(e=>e.date.startsWith($("monthFilter").value)).sort((a,b)=>a.date.localeCompare(b.date));
+ const rows=[[ "Date","Day","Hours","Minutes","Note"],...list.map(e=>[e.date,dayName(e.date),e.hours,e.minutes,e.note||""])];
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="my-overtime-"+$("monthFilter").value+".csv";a.click();URL.revokeObjectURL(a.href);
+};
+$("printBtn").onclick=()=>window.print();
+applyLanguage();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
